@@ -2,7 +2,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>B-CITY 디지털 트윈</title><meta name="robots" content="noindex"><link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="style.css?v=30"><link rel="stylesheet" href="dossier.css?v=1"><link rel="stylesheet" href="guide.css?v=5">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script><link rel="modulepreload" href="./vendor/three.core.min.js"><link rel="modulepreload" href="./vendor/three.module.min.js">
-<link rel="modulepreload" href="./app.js?v=259"><link rel="modulepreload" href="./overview.js?v=241"><link rel="modulepreload" href="./freight.js?v=12"><link rel="preload" href="assets/scene.json?v=11" as="fetch" crossorigin>
+<link rel="modulepreload" href="./app.js?v=262"><link rel="modulepreload" href="./overview.js?v=244"><link rel="modulepreload" href="./freight.js?v=12"><link rel="preload" href="assets/scene.json?v=11" as="fetch" crossorigin>
 <script>if(!location.search.includes('area=')&&!location.search.includes('view=')||new URLSearchParams(location.search).get('area')==='all'){
  for(const file of ['terrain14.gz?v=24','envelope.bin.gz?v=37']){
   const tag=document.createElement('link');tag.rel='preload';tag.as='fetch';tag.crossOrigin='anonymous';tag.href='assets/districts/'+file;document.head.append(tag)
@@ -11,7 +11,7 @@
   const tag=document.createElement('link');tag.rel='preload';tag.as='image';tag.crossOrigin='anonymous';tag.href='assets/districts/'+file;document.head.append(tag)
  }
 }else{
- const tag=document.createElement('link');tag.rel='modulepreload';tag.href='./scene.js?v=247';document.head.append(tag)
+ const tag=document.createElement('link');tag.rel='modulepreload';tag.href='./scene.js?v=250';document.head.append(tag)
 }</script></head>
 <body data-mode="three">
 <canvas id="view" aria-label="B-CITY 8개 권역 3D 탐색"></canvas><canvas id="tiles" hidden aria-label="조감도와 배치도 확대 탐색"></canvas>
@@ -55,4 +55,4 @@
 <section id="guide" aria-label="안내 투어" hidden><div id="guideCard" aria-live="polite"></div><div id="guideBar" class="glass"><button id="guidePlay" type="button"></button><button id="guidePrev" type="button" title="이전" data-i="prev"></button><div id="guideSteps"></div><span id="guideNow"></span><button id="guideNext" type="button" title="다음" data-i="next"></button><button id="guideSound" type="button"></button><button id="guideClose" type="button" title="투어 마치기" data-i="close"></button></div></section>
 <div id="hint" role="status" hidden></div>
 <div id="load"><img src="assets/logo.svg" alt="B-CITY"><div></div><span id="loading">광판리 지형과 8개 권역 불러오는 중</span></div>
-<script type="module" src="app.js?v=259"></script></body></html>
+<script type="module" src="app.js?v=262"></script></body></html>

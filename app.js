@@ -1,14 +1,14 @@
 import * as dossier from './dossier.js?v=6'
 import * as guide from './guide.js?v=13'
-import {exterior} from './exterior.js?v=214'
+import {exterior} from './exterior.js?v=217'
 import {communityView,outing,world} from './promenade.js?v=15'
 import {followFreight} from './freight.js?v=15'
 import {warmScene,warmRest} from './warm.js?v=15'
-import {places,sectors} from './places.js?v=235'
+import {places,sectors} from './places.js?v=238'
 import * as T from 'three'
 import {OrbitControls} from './vendor/controls/OrbitControls.js'
-import {streamLinks,within} from './flight.js?v=239'
-import {overview,addPlan} from './overview.js?v=241'
+import {streamLinks,within} from './flight.js?v=242'
+import {overview,addPlan} from './overview.js?v=244'
 import {atlas} from './atlas.js?v=20261218-21'
 import {icon} from './icons.js?v=17'
 import {settle,tint} from './labels.js?v=9'
@@ -20,7 +20,7 @@ function notify(msg,ms=2800){clearTimeout(hintTime);$('hint').hidden=false;$('hi
 let mode='three',lighting=0,labels=true,plan=false,alpha=.55,site,controls,renderer,cam,transition,walk=false,tour=false,tourStart=0,orbit=null,walkFov=65,angle=0,pitch=.1,drag=null,zoomGoal=0
 let walls,lastEye=null
 let following=false,outingStart=0,portraitLens=0,lensMix=0,focusWalker=false
-let latest=0,virtual=0,level=0,statT=0,count=0,avg=0,key=new Set,mark=[],quality=1,baseDpr=1
+let latest=0,virtual=0,level=0,statT=0,count=0,avg=0,key=new Set,mark=[],quality=1,baseDpr=1,fullDpr=1,restShare=1,sharp=false
 const modes=['three','aerial','layout'],cams=['overview','low','facade','walk','community','water','freight','tour'],sky=['day','dusk','night']
 const isMobile=()=>innerWidth<730,light=isMobile()||navigator.hardwareConcurrency<=4
 const models=[
@@ -37,7 +37,7 @@ const facadeViews={
 const query=new URLSearchParams(location.search)
 let area=Object.hasOwn(places,query.get('area'))?query.get('area'):query.has('view')?'ai':'all'
 const direct=area!=='all'
-const fullScene=direct?import('./scene.js?v=247'):null
+const fullScene=direct?import('./scene.js?v=250'):null
 const canStream=!direct&&!!window.Worker&&!!window.OffscreenCanvas&&!!window.DecompressionStream&&!!HTMLCanvasElement.prototype.transferControlToOffscreen
 // Overlap the terrain fetch and decoding with atlas & WebGL initialization.
 let earlyWorker=null
@@ -323,11 +323,11 @@ function sendPlan(worker){
  }).catch(e=>recover(worker,e.message))
 }
 function viewState(){
- return {width:innerWidth,height:innerHeight,dpr:baseDpr*quality,position:cam.position.toArray(),rotation:cam.quaternion.toArray(),target:controls.target.toArray(),
+ return {width:innerWidth,height:innerHeight,dpr:sharp?restDpr():baseDpr*quality,full:fullDpr,sharp,position:cam.position.toArray(),rotation:cam.quaternion.toArray(),target:controls.target.toArray(),
   fov:cam.fov,near:cam.near,shift:sideShift,area,time:virtual,outingStart,light:lighting,plan,alpha,live:virtual<latest,moving:!!transition}
 }
 function beginDetail(){
- const worker=thread=earlyWorker||new Worker('./detail-thread.js?v=249',{type:'module'})
+ const worker=thread=earlyWorker||new Worker('./detail-thread.js?v=252',{type:'module'})
  earlyWorker=null
  const c=detailCanvas=document.createElement('canvas')
  c.id='detailView';c.setAttribute('aria-hidden','true');canvas.after(c)
@@ -376,7 +376,7 @@ function requestPlan(){
  }).catch(()=>{planJob=null;overlay(false,false);notify('계획도를 다시 열어 주세요.')})
 }
 async function mainRenderer(){
- const {createSite}=await (fullScene||import('./scene.js?v=247'))
+ const {createSite}=await (fullScene||import('./scene.js?v=250'))
  const built=await createSite(renderer,light,area,area==='home'&&['community','walker','portrait','rider'].includes(query.get('view')))
  performance.mark('city:built')
  if(drawing)addPlan(built,drawing)
@@ -425,7 +425,9 @@ canvas.addEventListener('wheel',e=>{guide.pause();if(orbit||following||tour||tra
 function resize(){
  map.resize()
  if(!renderer)return
- cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();baseDpr=Math.min(devicePixelRatio,light?1.22:1.75,Math.sqrt(3500000/(innerWidth*innerHeight)));
+ cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();baseDpr=Math.min(devicePixelRatio,light?1.22:1.75,Math.sqrt(3500000/(innerWidth*innerHeight)))
+ // 멈춰 있을 때의 선명도: 모니터가 낼 수 있는 만큼(두 배까지, 1,200만 점까지)
+ fullDpr=light?baseDpr:Math.max(baseDpr,Math.min(devicePixelRatio,2,Math.sqrt(12000000/(innerWidth*innerHeight))))
  // 정밀 화면은 별도 작업 공간이 그린다. 가려진 첫 화면까지 다시 만들면 그때마다 0.1~0.2초 멈춘다.
  if(!shown)renderer.setDrawingBufferSize(innerWidth,innerHeight,baseDpr*quality)
 }
@@ -519,6 +521,17 @@ function trackMotion(t){
  if(cam.position.distanceTo(posePrev)>.01+Math.abs(cam.position.y)*1e-4||Math.abs(cam.quaternion.dot(turnPrev))<1-1e-7||Math.abs(cam.fov-fovPrev)>.01){if(t-stillAt>500)moveAt=t;stillAt=t}
  posePrev.copy(cam.position);turnPrev.copy(cam.quaternion);fovPrev=cam.fov
 }
+const restDpr=()=>Math.max(baseDpr*quality,fullDpr*restShare)
+// 0.6초 넘게 멈춰 있으면 선명하게 그리고, 움직이면 바로 가볍게 돌아온다. 크기를 바꾸지 않으므로 멈칫하지 않는다.
+let tuneAt=0
+function tuneStream(t){
+ sharp=virtual>3&&t-stillAt>600&&fullDpr>baseDpr*quality*1.03
+ const s=window.stats
+ if(virtual<=3.5||!s?.fps||s.sharp!==sharp||t<tuneAt)return
+ if(sharp){if(s.fps<6.5&&restShare>.5){restShare=Math.max(.5,restShare-.14);tuneAt=t+4000}}
+ else if(s.fps<25&&quality>.74){quality=Math.max(.74,Math.min(quality-.09,quality*Math.sqrt(s.fps/30)));raiseAt=t+20000;tuneAt=t+1500}
+ else if(s.fps>48&&quality<1&&t>raiseAt){quality=Math.min(1,quality+.13);tuneAt=t+1500}
+}
 function tuneQuality(t){
  if(virtual<=3.5)return
  const rest=t-stillAt>450
@@ -534,6 +547,7 @@ function loop(t){
  if(!site)return
  virtual+=dt;update(t,dt);guide.tick(dt)
  cam.updateMatrixWorld();trackMotion(t)
+ if(startup&&complete)tuneStream(t)
  if(startup){
   if(online&&!waiting){
    if(plan&&drawing&&!requestedMap)sendPlan(thread)
@@ -576,7 +590,7 @@ function loop(t){
  count++
  if(t-statT>1600){
   avg=count*1000/(t-statT);count=0;statT=t;if(startup&&complete)avg=window.stats?.fps||avg;else window.stats={fps:+avg.toFixed(1),draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,ratio:renderer.getPixelRatio()}
-  tuneQuality(t)
+  if(!(startup&&complete))tuneQuality(t)
  }
 }
 requestAnimationFrame(loop)
@@ -633,7 +647,7 @@ try{
  if(canStream){
   // Fetch the worker modules while the first frame buffers are assembled.
   try{
-   earlyWorker=new Worker('./detail-thread.js?v=249',{type:'module'})
+   earlyWorker=new Worker('./detail-thread.js?v=252',{type:'module'})
    earlyWorker.onerror=()=>{earlyWorker?.terminate();earlyWorker=null}
   }catch{}
  }

@@ -2,15 +2,16 @@
 // The UI sends the latest camera pose only, never a queue of stale frames.
 import * as T from './vendor/three.module.min.js'
 import {warmScene,warmRest} from './warm.js?v=15'
-import {createSite} from './scene.js?v=247'
-import {addPlan} from './overview.js?v=241'
-import {places} from './places.js?v=235'
+import {createSite} from './scene.js?v=250'
+import {addPlan} from './overview.js?v=244'
+import {scaler} from './sharp.js?v=3'
+import {places} from './places.js?v=238'
 const cam=new T.PerspectiveCamera(),look=new T.Vector3()
-let renderer,site,rest,frame=0,previous=-1,stamp=0,frames=0,fps=0,dims='',overlay='',lastLight=0
+let renderer,site,rest,paint,wasSharp=false,frame=0,previous=-1,stamp=0,frames=0,fps=0,dims='',overlay='',lastLight=0
 function pose(s){
- const size=[s.width,s.height,s.dpr].join()
+ const size=[s.width,s.height,s.full].join()
  if(dims!==size){
-  renderer.setDrawingBufferSize(s.width,s.height,s.dpr)
+  renderer.setDrawingBufferSize(s.width,s.height,s.full)
   dims=size
  }
  cam.position.fromArray(s.position);cam.quaternion.fromArray(s.rotation)
@@ -21,10 +22,10 @@ function pose(s){
 }
 async function start({canvas,small,initial}){
  self.innerWidth=initial.width
- renderer=new T.WebGLRenderer({canvas,antialias:!small,powerPreference:'high-performance'})
+ renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'})
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false
- pose(initial)
+ pose(initial);paint=scaler(renderer,small?0:4)
  site=await createSite(renderer,small)
  await warmScene(renderer,site,cam,initial.area,look)
  rest=warmRest(renderer,site)
@@ -50,14 +51,15 @@ function draw(s){
  if(!s.plan&&!s.moving&&cam.position.length()<(s.area==='ai'?624:160))site.reflect(cam,s.time,s.live||frame<60)
  if(s.plan)site.scene.fog.density=.000096
  if(!s.plan)site.waterView(cam,s.time)
- renderer.render(site.scene,cam)
+ const {calls,triangles}=paint(site.scene,cam,s.dpr/s.full,s.sharp)
  if(frame>20)rest()
  frame++;frames++
  const now=performance.now()
+ // 선명하게 멈춘 동안과 움직이는 동안의 속도를 섞지 않는다
+ if(s.sharp!==wasSharp){wasSharp=s.sharp;frames=fps=0;stamp=now}
  if(!stamp)stamp=now
- if(now-stamp>900){fps=+(frames*1000/(now-stamp)).toFixed(1);frames=0;stamp=now}
- const {calls,triangles}=renderer.info.render
- postMessage({type:'draw',frame,stats:{fps,triangles,draws:calls,ratio:s.dpr},reflections:site.district.stats})
+ if(now-stamp>(s.sharp?1500:500)){fps=+(frames*1000/(now-stamp)).toFixed(1);frames=0;stamp=now}
+ postMessage({type:'draw',frame,stats:{fps,triangles,draws:calls,ratio:s.dpr,sharp:s.sharp},reflections:site.district.stats})
 }
 self.onmessage=async({data})=>{
  try{

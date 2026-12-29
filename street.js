@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.min.js'
 import {mergeGeometries} from './vendor/utils/BufferGeometryUtils.js'
-import {figures,PATH} from './figures.js?v=158'
-import {TONES} from './figure-tones.js?v=158'
+import {figures,PATH} from './figures.js?v=161'
+import {TONES} from './figure-tones.js?v=161'
 
 // 건물 앞 포장 광장과 거리의 사람, 벤치, 화분, 파라솔, 배달 로봇, 셔틀.
 // 배치는 tools/plazas.py 가 만든 plaza.json 을 그대로 쓴다. 사람의 이동과 걸음은 모두 정점 셰이더가 계산한다.
