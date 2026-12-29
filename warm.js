@@ -2,7 +2,7 @@ import * as T from './vendor/three.module.min.js'
 
 // Build only the camera's visible materials and one matching window pass.
 // The latter populates reflected geometry before the first drag.
-export async function warmScene(renderer,site,camera,area='all',target){
+export async function warmScene(renderer,site,camera,area='all',target,draw=true){
  const {scene}=site
  site.tick(0,.01,0,camera,area,target)
  camera.updateMatrixWorld();scene.updateMatrixWorld()
@@ -24,6 +24,8 @@ export async function warmScene(renderer,site,camera,area='all',target){
    renderer.setRenderTarget(prev)
   }
   performance.mark('warm:compile')
+  // 워커에서는 곧바로 이어지는 첫 장면이 같은 일을 하므로 여기서 한 번 더 그리지 않는다
+  if(!draw)return
   renderer.shadowMap.needsUpdate=true
   renderer.setScissor(0,0,1,1);renderer.setScissorTest(true)
   renderer.render(scene,camera);performance.mark('warm:main')

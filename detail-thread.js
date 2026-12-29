@@ -1,11 +1,11 @@
 // Render PBR on a second canvas without blocking orbit or the area selector.
 // The UI sends the latest camera pose only, never a queue of stale frames.
 import * as T from './vendor/three.module.min.js'
-import {warmScene,warmRest} from './warm.js?v=15'
-import {createSite} from './scene.js?v=260'
-import {addPlan} from './overview.js?v=254'
+import {warmScene,warmRest} from './warm.js?v=16'
+import {createSite} from './scene.js?v=261'
+import {addPlan} from './overview.js?v=255'
 import {scaler,crispTextures} from './sharp.js?v=6'
-import {places} from './places.js?v=248'
+import {places} from './places.js?v=249'
 const cam=new T.PerspectiveCamera(),look=new T.Vector3()
 // 아직 가 보지 않은 권역을 화면이 멈춘 틈에 미리 작게 그려 본다. 처음 고를 때 도착 직전에 0.5초씩 멈추던 일을 없앤다
 // 전체 화면에서 그 권역으로 다가가는 길을 따라 네 곳을 그려 본다(app.js 의 glide 와 같은 길)
@@ -43,7 +43,7 @@ async function start({canvas,small,initial}){
  renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false
  pose(initial);paint=scaler(renderer,small?0:4)
  site=await createSite(renderer,small)
- await warmScene(renderer,site,cam,initial.area,look)
+ await warmScene(renderer,site,cam,initial.area,look,false)
  rest=warmRest(renderer,site)
  postMessage({type:'built',stages:Object.fromEntries(performance.getEntriesByType('mark').map(m=>[m.name,Math.round(m.startTime)]))})
 }

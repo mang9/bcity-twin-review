@@ -1,6 +1,6 @@
 // 사업 정보 패널. 수치는 program.js, 권역 이름은 places.js가 갖는다.
 import {program,notices,links,order} from './program.js?v=1'
-import {places} from './places.js?v=248'
+import {places} from './places.js?v=249'
 const $=id=>document.getElementById(id)
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
 const wide=()=>innerWidth>=1160&&innerHeight>550

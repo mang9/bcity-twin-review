@@ -1,14 +1,14 @@
 import * as dossier from './dossier.js?v=6'
 import * as guide from './guide.js?v=13'
-import {exterior} from './exterior.js?v=227'
+import {exterior} from './exterior.js?v=228'
 import {communityView,outing,world} from './promenade.js?v=15'
 import {followFreight} from './freight.js?v=15'
-import {warmScene,warmRest} from './warm.js?v=15'
-import {places,sectors} from './places.js?v=248'
+import {warmScene,warmRest} from './warm.js?v=16'
+import {places,sectors} from './places.js?v=249'
 import * as T from 'three'
 import {OrbitControls} from './vendor/controls/OrbitControls.js'
-import {streamLinks,within} from './flight.js?v=252'
-import {overview,addPlan} from './overview.js?v=254'
+import {streamLinks,within} from './flight.js?v=253'
+import {overview,addPlan} from './overview.js?v=255'
 import {atlas} from './atlas.js?v=20261218-21'
 import {icon} from './icons.js?v=17'
 import {settle,tint} from './labels.js?v=9'
@@ -40,11 +40,24 @@ let area=Object.hasOwn(places,query.get('area'))?query.get('area'):query.has('vi
 let want=null
 if(area!=='all'&&!query.has('view')&&!query.has('light')&&window.Worker&&window.OffscreenCanvas&&window.DecompressionStream&&HTMLCanvasElement.prototype.transferControlToOffscreen){want=area;area='all'}
 const direct=area!=='all'
-const fullScene=direct?import('./scene.js?v=260'):null
+const fullScene=direct?import('./scene.js?v=261'):null
 const canStream=!direct&&!!window.Worker&&!!window.OffscreenCanvas&&!!window.DecompressionStream&&!!HTMLCanvasElement.prototype.transferControlToOffscreen
 // Overlap the terrain fetch and decoding with atlas & WebGL initialization.
 let earlyWorker=null
 const bootstrap=canStream?overview(light).catch(e=>{console.warn(e);return null}):null
+// 첫 화면 그림: 3D 가 준비되기 전까지 보이고, 사용자가 화면을 움직이면 바로 간단한 3D 로 넘긴다
+let picture=null,pictureEye=null
+if(window.firstView){
+ const im=picture=new Image();im.id='firstView';im.alt='';im.src=firstView;$('view').after(im)
+ im.decode().then(()=>document.body.classList.add('pictured')).catch(dropPicture)
+}
+function dropPicture(){const im=picture;if(!im)return;picture=null;im.classList.add('gone');setTimeout(()=>im.remove(),300)}
+function watchPicture(){
+ if(!picture)return
+ pictureEye??=cam.position.clone()
+ const r=innerWidth/innerHeight
+ if(transition||lighting||plan||sideShift||area!=='all'||r<=1.39||r>2.2||cam.position.distanceTo(pictureEye)>3)dropPicture()
+}
 const list=$('area')
 for(const [id,p] of Object.entries(places))list.add(new Option(p.title,id))
 list.value=area
@@ -219,7 +232,7 @@ function changeArea(id,quiet){
  dossier.visit(id)
 }
 function moveTo(id){
- if(!site)return
+ if(!site){want=id;return}
  pending=null
  stop();overlay(false,false);changeArea(id);pins();camera('overview')
 }
@@ -346,10 +359,10 @@ function viewState(){
   fov:cam.fov,near:cam.near,shift:sideShift,area,time:virtual,outingStart,light:lighting,plan,alpha,live:virtual<latest,moving:!!transition}
 }
 function beginDetail(){
- const worker=thread=earlyWorker||new Worker('./detail-thread.js?v=262',{type:'module'})
+ const worker=thread=earlyWorker||new Worker('./detail-thread.js?v=263',{type:'module'})
  earlyWorker=null
  const c=detailCanvas=document.createElement('canvas')
- c.id='detailView';c.setAttribute('aria-hidden','true');canvas.after(c)
+ c.id='detailView';c.setAttribute('aria-hidden','true');(picture||canvas).after(c)
  const surface=c.transferControlToOffscreen()
  worker.onerror=e=>{e.preventDefault();recover(worker,e.message)}
  worker.onmessage=({data})=>{
@@ -395,7 +408,7 @@ function requestPlan(){
  }).catch(()=>{planJob=null;overlay(false,false);notify('계획도를 다시 열어 주세요.')})
 }
 async function mainRenderer(){
- const {createSite}=await (fullScene||import('./scene.js?v=260'))
+ const {createSite}=await (fullScene||import('./scene.js?v=261'))
  const built=await createSite(renderer,light,area,area==='home'&&['community','walker','portrait','rider'].includes(query.get('view')))
  performance.mark('city:built')
  if(drawing)addPlan(built,drawing)
@@ -572,7 +585,7 @@ function loop(t){
  if(mode!=='three'){map.draw(t);count=0;statT=t;return}
  if(!site)return
  virtual+=dt;update(t,dt);guide.tick(dt)
- cam.updateMatrixWorld();trackMotion(t)
+ cam.updateMatrixWorld();trackMotion(t);watchPicture()
  if(startup&&complete)tuneStream(t)
  if(startup){
   if(online&&!waiting){
@@ -580,7 +593,7 @@ function loop(t){
    waiting=true;sentAt=t;thread.postMessage({type:'frame',state:viewState()})
   }
   if(!shown){
-   if(t>=releaseAt){shown=true;site.release();renderer.renderLists.dispose()}
+   if(t>=releaseAt){shown=true;dropPicture();site.release();renderer.renderLists.dispose()}
    else drawPreview(dt)
   }
  }else{
@@ -674,7 +687,7 @@ try{
  if(canStream){
   // Fetch the worker modules while the first frame buffers are assembled.
   try{
-   earlyWorker=new Worker('./detail-thread.js?v=262',{type:'module'})
+   earlyWorker=new Worker('./detail-thread.js?v=263',{type:'module'})
    earlyWorker.onerror=()=>{earlyWorker?.terminate();earlyWorker=null}
   }catch{}
  }

@@ -93,3 +93,6 @@ body.guide>#north,body:not([data-mode=three])>#north{display:none}
 @media(max-width:380px){.pin.listed{font-size:10.5px;gap:3px;padding:0 2px 0 3px}}
 /* 색은 이름표에만 둔다. 지도 위 지점은 작은 흰 점 */
 .pin:after{width:6px;height:6px;border:0;background:#fff;top:calc(var(--py,100% + 31px) - 3px);left:calc(var(--px,50%) - 3px);box-shadow:0 0 0 1px #0b203266,0 1px 4px #0b203280}
+#firstView{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transition:opacity .25s}
+#firstView.gone,body:not([data-mode=three]) #firstView{opacity:0}
+.pictured #load{opacity:0;pointer-events:none}
