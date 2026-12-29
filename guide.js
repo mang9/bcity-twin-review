@@ -1,7 +1,7 @@
 // 자동 안내 투어. 도시 소개 → 8개 권역 → 혜택과 문의 순서로 카메라와 설명을 함께 넘긴다.
 // 문구와 수치는 program.js, 권역 이름은 places.js에서 가져온다. 여기에는 순서와 시간만 둔다.
 import {program,notices,links,order} from './program.js?v=1'
-import {places} from './places.js?v=238'
+import {places} from './places.js?v=248'
 import {icon} from './icons.js?v=17'
 import * as voice from './voice.js?v=7'
 const $=id=>document.getElementById(id)

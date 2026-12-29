@@ -1,20 +1,20 @@
-import {forum} from './forum.js?v=201'
-import {heroForm} from './hero-forms.js?v=201'
-import {clubhouse} from './clubhouse.js?v=106'
-import {mainHall} from './datacenter.js?v=109'
-import {finishWalk} from './walkways.js?v=227'
+import {forum} from './forum.js?v=211'
+import {heroForm} from './hero-forms.js?v=211'
+import {clubhouse} from './clubhouse.js?v=116'
+import {mainHall} from './datacenter.js?v=119'
+import {finishWalk} from './walkways.js?v=237'
 import {linksMaterial,linksSurface} from './field.js?v=19'
-import {reedClump} from './stream.js?v=235'
+import {reedClump} from './stream.js?v=246'
 import {servicePose,runs} from './freight.js?v=15'
-import {trimMaterial,carSkin} from './motor.js?v=118'
-import {lorryCab,lorryParts,cargoBox,lorryWheel,AXLE} from './truck.js?v=96'
-import {acrossStream} from './flight.js?v=242'
+import {trimMaterial,carSkin} from './motor.js?v=128'
+import {lorryCab,lorryParts,cargoBox,lorryWheel,AXLE} from './truck.js?v=106'
+import {acrossStream} from './flight.js?v=252'
 import * as T from './vendor/three.module.min.js'
-import {sapling} from './groves.js?v=245'
+import {sapling} from './groves.js?v=255'
 import {mergeGeometries} from './vendor/utils/BufferGeometryUtils.js'
-import {doorway} from './doorway.js?v=144'
-import {surveyZones} from './rooms.js?v=144'
-import {cityMaterials} from './city-materials.js?v=212'
+import {doorway} from './doorway.js?v=154'
+import {surveyZones} from './rooms.js?v=154'
+import {cityMaterials} from './city-materials.js?v=222'
 import {lettering} from './sign.js?v=20261218-11'
 import alphabet from './assets/districts/letters.js'
 
@@ -1309,7 +1309,7 @@ export function districts(args){
    const [area,plot,proxy]=key.split(':'),blocks=byPlot.get(area+':'+plot)
    if(proxy==='sign'){o.visible=blocks.some(b=>distance(b)<300);continue}
    o.visible=proxy?!blocks.some(b=>['convention','lab','innovation'].includes(b.kind)&&distance(b)<near):
-    blocks.some(b=>distance(b)<(low?322:468)||zone===area&&distance(b)<710||zone==="all"&&cam.position.y>158&&o.geometry===box&&o.material===alloy)
+    blocks.some(b=>distance(b)<(low?322:468)||zone===area&&distance(b)<(low?710:1500)||zone==="all"&&cam.position.y>158&&o.geometry===box&&o.material===alloy)
   }
   ink.emissive.set(0xfff5ea).multiplyScalar(.06+.82*night.value)
  }

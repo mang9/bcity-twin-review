@@ -1,22 +1,22 @@
-import {walks,parkWalks,grassSeeds,finishWalk} from './walkways.js?v=227'
+import {walks,parkWalks,grassSeeds,finishWalk} from './walkways.js?v=237'
 import {tint} from './labels.js?v=9'
 import {cuts as courseCuts,contours,fieldMaps} from './field.js?v=19'
-import {channel} from './stream.js?v=235'
+import {channel} from './stream.js?v=246'
 import {garden} from './garden.js?v=27'
 import {sprig,leafy,hedge} from './foliage.js?v=4'
-import {districts,fairways,inGolf} from './city.js?v=249'
-import {loadProps} from './props.js?v=102'
-import {traffic} from './traffic.js?v=186'
+import {districts,fairways,inGolf} from './city.js?v=259'
+import {loadProps} from './props.js?v=112'
+import {traffic} from './traffic.js?v=196'
 import {envelope,fittings} from './finishes.js?v=20261218-11'
 import * as T from './vendor/three.module.min.js';
 import {mergeGeometries} from './vendor/utils/BufferGeometryUtils.js';
 import {GLTFLoader} from './vendor/loaders/GLTFLoader.js';
 import {KTX2Loader} from './vendor/loaders/KTX2Loader.js';
-import {decoded,load,sceneData,dataFiles,prefiltered,hdri} from './preflight.js?v=242'
-import {groundLight,crowns,markings,streamLinks,within} from './flight.js?v=242'
-import {neighbourhood} from './neighbourhood.js?v=218'
-import {street,pave} from './street.js?v=173'
-import {atmosphere} from './atmosphere.js?v=221'
+import {decoded,load,sceneData,dataFiles,prefiltered,hdri} from './preflight.js?v=252'
+import {groundLight,crowns,markings,streamLinks,within} from './flight.js?v=252'
+import {neighbourhood} from './neighbourhood.js?v=228'
+import {street,pave} from './street.js?v=183'
+import {atmosphere} from './atmosphere.js?v=231'
 import {MeshoptDecoder} from './vendor/libs/meshopt_decoder.module.js';
 import {lettering} from './sign.js?v=20261218-11';
 import {curtainWall} from './glazing.js?v=20261228-1'
@@ -667,5 +667,5 @@ export async function createSite(renderer,low,entry="all",portrait=false){
   if(nearWalk&&cam.position.y<8&&Math.floor(t*10)!==Math.floor((t-dt)*10))renderer.shadowMap.needsUpdate=true
  }
  await Promise.all([decoded(),early,entry==='all'?null:streets.begin()])
- return {scene,skydome,tick,figures:streets.begin,waterView:(camera,t)=>mirror(camera,t,sun),reflect,height,zones,d,city,district,main:main.scene,plant:plant.scene}
+ return {scene,skydome,tick,figures:streets.begin,waterView:(camera,t,travel)=>mirror(camera,t,sun,travel),reflect,height,zones,d,city,district,main:main.scene,plant:plant.scene}
 }

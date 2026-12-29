@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js'
-import {within,streamLinks} from './flight.js?v=242'
+import {within,streamLinks} from './flight.js?v=252'
 
 // Water uses the same horizontal rings as navigation, at their surveyed/model
 // levels. The reflected camera is shared by all polygons at the selected level.
@@ -87,7 +87,7 @@ export function channel({d,city,load,renderer,scene,skydome,clock,night,low}){
  const ray=new V(),p=new T.Vector2(),at=new V(),position=new V(),up=new V(0,1,0)
  const cameraPlane=new T.Plane(),clip=new T.Vector4(),q=new T.Vector4(),previous=new T.Quaternion()
  let rt,last=-100,light=-1
- function mirror(cam,time,source){
+ function mirror(cam,time,source,travel=false){
   const eye=cam.position
   sun.value.subVectors(source.position,source.target.position).normalize()
   visibility.value=0
@@ -124,6 +124,8 @@ export function channel({d,city,load,renderer,scene,skydome,clock,night,low}){
   if(rt&&level.value===y){
    if(far&&time-last<.23&&drift<170)return
    if(far&&!moved&&Math.abs(light-night.value)<.009)return
+   // 권역을 오가는 동안에는 물에 비친 모습을 가끔만 새로 그린다. 매번 그리면 장면마다 걸리는 시간이 들쭉날쭉해 끊겨 보인다
+   if(travel&&time-last<.4&&drift<600)return
    if(time-last<interval&&drift<4)return
   }
   if(!rt){

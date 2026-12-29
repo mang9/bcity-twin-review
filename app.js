@@ -1,14 +1,14 @@
 import * as dossier from './dossier.js?v=6'
 import * as guide from './guide.js?v=13'
-import {exterior} from './exterior.js?v=217'
+import {exterior} from './exterior.js?v=227'
 import {communityView,outing,world} from './promenade.js?v=15'
 import {followFreight} from './freight.js?v=15'
 import {warmScene,warmRest} from './warm.js?v=15'
-import {places,sectors} from './places.js?v=238'
+import {places,sectors} from './places.js?v=248'
 import * as T from 'three'
 import {OrbitControls} from './vendor/controls/OrbitControls.js'
-import {streamLinks,within} from './flight.js?v=242'
-import {overview,addPlan} from './overview.js?v=244'
+import {streamLinks,within} from './flight.js?v=252'
+import {overview,addPlan} from './overview.js?v=254'
 import {atlas} from './atlas.js?v=20261218-21'
 import {icon} from './icons.js?v=17'
 import {settle,tint} from './labels.js?v=9'
@@ -36,8 +36,11 @@ const facadeViews={
 }
 const query=new URLSearchParams(location.search)
 let area=Object.hasOwn(places,query.get('area'))?query.get('area'):query.has('view')?'ai':'all'
+// 주소에 권역만 있으면(새로고침) 전체에서 시작해 그 권역으로 다가간다. 그래야 선명하게 그리는 방식이 그대로 쓰인다
+let want=null
+if(area!=='all'&&!query.has('view')&&!query.has('light')&&window.Worker&&window.OffscreenCanvas&&window.DecompressionStream&&HTMLCanvasElement.prototype.transferControlToOffscreen){want=area;area='all'}
 const direct=area!=='all'
-const fullScene=direct?import('./scene.js?v=250'):null
+const fullScene=direct?import('./scene.js?v=260'):null
 const canStream=!direct&&!!window.Worker&&!!window.OffscreenCanvas&&!!window.DecompressionStream&&!!HTMLCanvasElement.prototype.transferControlToOffscreen
 // Overlap the terrain fetch and decoding with atlas & WebGL initialization.
 let earlyWorker=null
@@ -71,7 +74,7 @@ const pos=id=>{
   return [p,q]
  }
  return ({
- overview:isMobile()?[[145,99,241],[2,13,5]]:[[172,91,217],[24,10,0]],
+ overview:isMobile()?[[145,99,241],[2,13,5]]:[[104,57,170],[42,12,-10]],
  low:[[-102,29,126],[-6,14,0]],
  walk:[[-23,1.68,52.45],[isMobile()?6.3:3,6.9,21]],
  plan:[[270,2900,588],[270,0,580]]
@@ -85,10 +88,25 @@ const map=await atlas($('tiles'),notify,(id,name)=>{
  if(!id)return heading()
  heading(['DISTRICT VIEW',name,original?'2025년 이미지 기준  ·  3D 모델은 변경안 기준':fresh[mode]])
 })
+// 멀리서 다가가거나 물러날 때: 남은 거리를 매 순간 같은 비율로 줄인다. 같은 속도로 가면 끝에서 갑자기 커진다
+function glide(p,q,next,aim){
+ const a=p.clone().sub(q),b=next.clone().sub(aim),d0=a.length(),d1=b.length()
+ if(Math.max(d0/d1,d1/d0)<2)return null
+ a.normalize();b.normalize();if(a.dot(b)<-.3)return null
+ const path=(v,eye,at)=>{
+  const d=d0*Math.pow(d1/d0,v),f=(d0-d)/(d0-d1)
+  at.lerpVectors(q,aim,f);eye.lerpVectors(a,b,v).normalize().multiplyScalar(d).add(at)
+ }
+ const eye=new V(),at=new V()
+ for(let i=1;i<48;i++){path(i/48,eye,at);if(walls.contains(eye)||eye.y<site.height(eye.x,eye.z)+2)return null}
+ return {path,secs:T.MathUtils.clamp(1+.62*Math.abs(Math.log(d1/d0)),1.4,2.9)}
+}
 function go(p,q,secs=1.32,finish){
  const next=walls.outside(new V(...p)),aim=new V(...q)
  walls.outside(cam.position)
- transition={route:walls.route(cam.position,next),p:cam.position.clone(),q:controls.target.clone(),next,aim,start:performance.now(),ms:secs*1000,finish}
+ const smooth=following||walk?null:glide(cam.position.clone(),controls.target.clone(),next,aim)
+ if(smooth)secs=smooth.secs
+ transition={path:smooth?.path,held:0,route:walls.route(cam.position,next),p:cam.position.clone(),q:controls.target.clone(),next,aim,start:performance.now(),ms:secs*1000,finish}
  controls.enabled=false
 }
 function trackingView(){
@@ -323,11 +341,12 @@ function sendPlan(worker){
  }).catch(e=>recover(worker,e.message))
 }
 function viewState(){
- return {width:innerWidth,height:innerHeight,dpr:sharp?restDpr():baseDpr*quality,full:fullDpr,sharp,position:cam.position.toArray(),rotation:cam.quaternion.toArray(),target:controls.target.toArray(),
+ // 권역을 오가는 2~3초 동안은 조금 작게 그려 움직임을 고르게 하고, 도착하면 바로 되돌린다
+ return {width:innerWidth,height:innerHeight,dpr:sharp?restDpr():baseDpr*quality*(transition&&!light?.78:1),full:fullDpr,sharp,position:cam.position.toArray(),rotation:cam.quaternion.toArray(),target:controls.target.toArray(),
   fov:cam.fov,near:cam.near,shift:sideShift,area,time:virtual,outingStart,light:lighting,plan,alpha,live:virtual<latest,moving:!!transition}
 }
 function beginDetail(){
- const worker=thread=earlyWorker||new Worker('./detail-thread.js?v=252',{type:'module'})
+ const worker=thread=earlyWorker||new Worker('./detail-thread.js?v=262',{type:'module'})
  earlyWorker=null
  const c=detailCanvas=document.createElement('canvas')
  c.id='detailView';c.setAttribute('aria-hidden','true');canvas.after(c)
@@ -376,7 +395,7 @@ function requestPlan(){
  }).catch(()=>{planJob=null;overlay(false,false);notify('계획도를 다시 열어 주세요.')})
 }
 async function mainRenderer(){
- const {createSite}=await (fullScene||import('./scene.js?v=250'))
+ const {createSite}=await (fullScene||import('./scene.js?v=260'))
  const built=await createSite(renderer,light,area,area==='home'&&['community','walker','portrait','rider'].includes(query.get('view')))
  performance.mark('city:built')
  if(drawing)addPlan(built,drawing)
@@ -446,15 +465,17 @@ function update(t,dt){
  const manual=!(transition||walk||tour||orbit||following)
  if(following==='community')lensMix=T.MathUtils.lerp(lensMix,portraitLens,1-Math.exp(-dt*8))
  if(transition){
-  const {p,q,next,aim,start,ms,finish}=transition
+  const {p,q,next,aim,ms,finish}=transition
   if(following){
    const [eye,target]=trackingView()
    next.fromArray(eye);aim.fromArray(target)
   }
-  let u=T.MathUtils.clamp((t-start)/ms,0,1)
+  // 그림이 늦어지는 동안에는 카메라도 기다린다. 그러지 않으면 멈췄다가 훌쩍 건너뛴 것처럼 보인다
+  if(startup&&complete&&waiting&&t-sentAt>90&&transition.held<1500){transition.start+=dt*1000;transition.held+=dt*1000}
+  let u=T.MathUtils.clamp((t-transition.start)/ms,0,1)
   if(startup&&!complete&&next.y<500&&u>.24){
    transition.coarse=true
-   const slow=.24+.36*(1-Math.exp(-2.78*((t-start)/ms-.24)))
+   const slow=.24+.36*(1-Math.exp(-2.78*((t-transition.start)/ms-.24)))
    u=slow
   }else if(transition.coarse&&u-transition.last>.024){
    u=transition.last+Math.min(.024,dt*1000/ms)
@@ -463,8 +484,9 @@ function update(t,dt){
   }
   transition.last=u
   const v=u*u*u*(10-15*u+6*u*u)
-  walls.fly(cam.position,p,next,v,transition.route)
-  controls.target.lerpVectors(q,aim,v);cam.lookAt(controls.target)
+  if(transition.path)transition.path(v,cam.position,controls.target)
+  else{walls.fly(cam.position,p,next,v,transition.route);controls.target.lerpVectors(q,aim,v)}
+  cam.lookAt(controls.target)
   if(u>=1){transition=null;controls.enabled=true;finish?.()}
  }else if(following){
   const [eye,target]=trackingView()
@@ -523,12 +545,16 @@ function trackMotion(t){
 }
 const restDpr=()=>Math.max(baseDpr*quality,fullDpr*restShare)
 // 0.6초 넘게 멈춰 있으면 선명하게 그리고, 움직이면 바로 가볍게 돌아온다. 크기를 바꾸지 않으므로 멈칫하지 않는다.
-let tuneAt=0
+let tuneAt=0,sentAt=0
 function tuneStream(t){
- sharp=virtual>3&&t-stillAt>600&&fullDpr>baseDpr*quality*1.03
+ sharp=virtual>3&&t-stillAt>450&&!light
  const s=window.stats
  if(virtual<=3.5||!s?.fps||s.sharp!==sharp||t<tuneAt)return
- if(sharp){if(s.fps<6.5&&restShare>.5){restShare=Math.max(.5,restShare-.14);tuneAt=t+4000}}
+ if(sharp){
+  // 멈춘 화면은 느려도 선명한 쪽이 낫다. 1초에 3장도 어려울 때만 조금 낮추고, 여유가 생기면 되돌린다
+  if(s.fps<3&&restShare>.75){restShare=Math.max(.75,restShare-.13);tuneAt=t+5000}
+  else if(s.fps>8&&restShare<1){restShare=Math.min(1,restShare+.13);tuneAt=t+5000}
+ }
  else if(s.fps<25&&quality>.74){quality=Math.max(.74,Math.min(quality-.09,quality*Math.sqrt(s.fps/30)));raiseAt=t+20000;tuneAt=t+1500}
  else if(s.fps>48&&quality<1&&t>raiseAt){quality=Math.min(1,quality+.13);tuneAt=t+1500}
 }
@@ -551,7 +577,7 @@ function loop(t){
  if(startup){
   if(online&&!waiting){
    if(plan&&drawing&&!requestedMap)sendPlan(thread)
-   waiting=true;thread.postMessage({type:'frame',state:viewState()})
+   waiting=true;sentAt=t;thread.postMessage({type:'frame',state:viewState()})
   }
   if(!shown){
    if(t>=releaseAt){shown=true;site.release();renderer.renderLists.dispose()}
@@ -584,6 +610,7 @@ function loop(t){
  if(wide)settle(spots)
  if(!document.body.classList.contains('ready')){
   document.body.classList.add('ready');statT=t
+  if(want){const id=want;want=null;moveTo(id)}
   // ?guide=1 은 바로 시작, ?guide=loop 는 전시용 반복 재생
   if(query.has('guide'))guide.open(query.get('guide')==='loop')
  }
@@ -647,7 +674,7 @@ try{
  if(canStream){
   // Fetch the worker modules while the first frame buffers are assembled.
   try{
-   earlyWorker=new Worker('./detail-thread.js?v=252',{type:'module'})
+   earlyWorker=new Worker('./detail-thread.js?v=262',{type:'module'})
    earlyWorker.onerror=()=>{earlyWorker?.terminate();earlyWorker=null}
   }catch{}
  }
