@@ -1,0 +1,64 @@
+/* 사업 정보 패널 — dossier.js가 만든다 */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#dossierOpen{pointer-events:auto;margin-top:14px;height:40px;padding:0 18px;border-radius:12px;background:#fff;color:var(--blue);font-weight:700;text-shadow:none;box-shadow:0 3px 14px #07122d40}
+#dossierOpen:hover{background:#e5eaf2}
+#dossier{display:flex;flex-direction:column;padding:0;overflow:hidden;background:#fffffff7;width:min(385px,calc(100% - var(--edge)*2))}
+#dossierBody{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:26px 26px 18px}
+#dossierClose{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;z-index:1;background:#fff;box-shadow:0 1px 6px #132f4c2e}
+#dossier header{position:static;display:block;inset:auto;pointer-events:auto;padding-right:34px}
+#dossier h2{margin:7px 0 6px;font-size:23px;line-height:1.3}
+#dossier .lead{margin:0;color:var(--navy);font-size:15px}
+#dossier i{font-style:normal}
+#dossier .size{display:grid;grid-template-columns:1fr auto;align-items:end;margin-top:18px;padding:15px 18px;border-radius:12px;background:var(--blue);color:#fff}
+#dossier .size span{font-size:13px;color:#dbe3f8;align-self:center}
+#dossier .size strong{font:700 34px/1 Paper;letter-spacing:-.04em}
+#dossier .size em{font:700 15px Paper;margin-left:4px}
+#dossier .size i{grid-column:1/-1;margin-top:8px;font:13px system-ui,sans-serif;color:#dbe3f8;text-align:right}
+#dossier dl,#dossier dd,#dossier ul{margin:0;padding:0}
+#dossier .facts>div,#dossier .support dl>div{display:flex;justify-content:space-between;gap:14px;padding:11px 2px;border-bottom:1px solid #dce4ed}
+#dossier dt{color:#52647a;font-size:13px;flex:none;line-height:1.5}
+#dossier dd{text-align:right;font-weight:700;font-size:15px;line-height:1.45;word-break:keep-all}
+#dossier dd i{display:block;font:13px/1.45 system-ui,sans-serif;color:#52647a}
+#dossier h3{margin:24px 0 8px}
+#dossier .values{list-style:none;display:grid;gap:12px}
+#dossier .values li{display:grid;gap:2px;word-break:keep-all}
+#dossier .values b{margin:0;font-size:14px;color:var(--blue)}
+#dossier .values span{font:13.5px/1.55 system-ui,sans-serif;color:#485a70}
+#dossier .support{margin-top:24px;padding:16px 18px;border-radius:12px;background:#edf6f4}
+#dossier .support h3{margin-top:0}
+#dossier .support dl>div{border-color:#cfe3de}
+#dossier .support dd{font-size:14px}
+#dossier .fine{font-size:12px;line-height:1.55;color:#5a6b80;margin-top:10px}
+#dossier .more{display:inline-flex;height:36px;align-items:center;color:var(--blue);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:4px;background:none}
+#dossier .sources{display:flex;gap:18px;margin-top:8px}
+#dossier details{margin-top:20px;border-top:1px solid #dce4ed;border-bottom:1px solid #dce4ed}
+#dossier summary{cursor:pointer;padding:13px 2px;font-weight:700}
+#dossier table{width:100%;border-collapse:collapse;margin-bottom:12px;font:13px/1.5 system-ui,sans-serif}
+#dossier th,#dossier td{padding:7px 4px;text-align:right;border-top:1px solid #e7edf3;white-space:nowrap}
+#dossier th:first-child{text-align:left}
+#dossier thead th{color:#52647a;border-top:0}
+#dossier .districts button{display:flex;justify-content:space-between;width:100%;height:40px;padding:0 4px;font-size:14px;background:linear-gradient(#3dbfa8,#3dbfa8) left bottom/var(--w) 2px no-repeat;border-bottom:1px solid #dce4ed}
+#dossier .districts button:hover{background-color:#eef3f8}
+#dossier .districts b{margin:0;color:var(--blue)}
+#dossierContact{flex:none;margin:0 20px 18px;height:50px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;font-size:15px;text-decoration:none;display:flex;align-items:center;justify-content:center}
+#dossierContact:hover{background:#22317a}
+#dossier a:focus-visible,#dossier summary:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+body:not([data-mode=three]) :is(#dossier,#dossierOpen){display:none}
+/* 넓은 화면: 패널을 열어 둔 채 탐색할 수 있게 다른 도구를 왼쪽으로 비킨다 */
+@media(min-width:1160px) and (min-height:551px){
+ body.dossier[data-mode=three]{--panel:399px}
+ body.dossier[data-mode=three] :is(#tools,#help){right:calc(var(--edge) + var(--panel))}
+ body.dossier[data-mode=three] :is(#helpbox,#planbox){right:calc(var(--edge) + var(--panel) + 64px)}
+ body.dossier[data-mode=three] .bottom{left:calc((100% - var(--panel) - var(--edge))/2)}
+}
+@media(min-width:1160px) and (max-width:1780px) and (min-height:551px){
+ body.dossier #heading{bottom:calc(var(--bottom) + 78px)}
+}
+@media(max-width:760px){
+ #dossierOpen{margin-top:10px;height:44px;padding:0 15px;font-size:13px}
+ #dossier{left:0;right:0;top:auto;bottom:0;width:100%;height:min(76dvh,680px);max-height:none;border-radius:20px 20px 0 0;z-index:3}
+ #dossierBody{padding:22px 20px 14px}
+ #dossierClose{width:44px;height:44px}
+ #dossierContact{margin:0 16px max(14px,env(safe-area-inset-bottom))}
+}
+@media(max-height:550px){#dossierOpen{margin-top:4px;height:34px}#dossier{top:10px;bottom:10px;z-index:3}}

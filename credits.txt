@@ -1,0 +1,76 @@
+B-CITY · 광판리 8개 권역 · 2026-12-18
+내부 검토용 시각화. 건축·토목 실시설계 및 경계 측량용으로 사용할 수 없습니다.
+
+사업 자료 | B-CITY 기존 홈페이지, 시뮬레이션 및 IM 자료, 2026-12-15 IM 변경안 24~32쪽, 2025-11 조감도와 배치도, G53A GLB
+브랜드 | 홈페이지에서 사용하는 B-CITY 로고와 Paperlogy 600·700
+Three.js 0.185.1 | vendor/LICENSE
+Meshoptimizer | vendor/libs/meshoptimizer-LICENSE.txt
+Basis Universal | vendor/libs/basis/README.md
+Mapzen Terrain Tiles on AWS, accessed 2026-12-16
+https://registry.opendata.aws/terrain-tiles/
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.
+Global ETOPO1 terrain data, U.S. National Oceanic and Atmospheric Administration.
+Kloofendal 48d Partly Cloudy (Pure Sky) | Poly Haven, CC0
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+
+입구 재질 | Poly Haven CC0 · 1K diffuse / OpenGL normal / roughness
+Pavement 04 | https://polyhaven.com/a/pavement_04
+Asphalt Floor | https://polyhaven.com/a/asphalt_floor
+Concrete Wall 005 | https://polyhaven.com/a/concrete_wall_005
+유리 반사 | Three.js 기반 비대칭 투영과 실내 깊이 셰이더
+
+권역별 모델 | 기존 B-CITY digital-twin/public/models에서 복사한 자료
+첨단바이오 | advanced-bio-innovation-v2.glb, test/advbio-labbar-hero-meshopt.glb (실행본 lab.glb)
+바이오 MICE | bio-mice-civic-v2.glb, bio-mice-site.glb
+7개 권역의 대지 조성, 추정 건축물, 수목, 보행로, 옥상 설비와 야간 조명 | 로컬 검토용 신규 제작
+권역별 반사 | Three.js 기반 평면 반사, 여섯 방향 환경 반사와 실내 깊이 근사
+조경 | 근거리 활엽수·침엽수·하부 식재의 입체 형상과 바람 표현을 코드로 제작
+간판 | Paperlogy Bold 영문·숫자 윤곽선
+
+산림과 수변 | 기존 Mapzen 지형과 계획도에 맞춘 절차적 수관·접지 음영·수면 연결. 수종과 식재, 교량, 차선과 옥상 기기는 검토용 추정
+초기 3D 장면 | 동일한 Three.js 장면에서 투영한 지표와 건물 외곽 메시, 기존 HDR을 미리 필터링한 환경광
+Three.js 부가 모듈 | 모듈 워커에서 실행되도록 패키지 내부의 three 참조를 상대 경로로 조정
+
+산림 11판 | 기존 지형의 일사와 수관의 높이, 수종별 분포를 절차적으로 계산. 수종과 군락, 가로수 음영은 검토용 추정
+차량 11판 | Three.js로 제작한 세단, SUV, 화물차와 바퀴. 데이터센터 주차장과 물류 하역장의 3D 장면을 각각 여섯 방향으로 렌더링해 유리 및 차체에 적용
+푸드물류 운행 12판 | 도크 간 이동, 회전 반경과 가감속, 후진 접안을 모의 구현. 배차와 교통량, 회전 동선은 검토용 추정
+
+산림과 차량 14판 | 기존 지형과 식재 좌표를 유지했습니다. 수관의 깊이와 잎이 겹치는 정도를 계산한 24가지 형태 및 가로수용 7개 형상을 코드로 제작했습니다. 차량의 차체·휠·광학 부품과 상하차장 냉장탑차를 추가 조형했습니다. 번호판 문자는 시각화용입니다.
+초기 로딩 14판 | 원본 기반 환경광과 표시용 경량 HDR 파노라마를 분리했습니다. 동일한 3D 모델에서 새 주변 환경과 초기 조감용 표면을 렌더링했습니다.
+
+골프장·공원·인물 16판 | Poly Haven CC0 · 1K diffuse 및 OpenGL normal을 표면별 높낮이 방향과 밝기 정보로 변환
+Leafy Grass | https://polyhaven.com/a/leafy_grass
+Sparse Grass | https://polyhaven.com/a/sparse_grass
+Sand 03 | https://polyhaven.com/a/sand_03
+Rough Linen | https://polyhaven.com/a/rough_linen
+기존 코스 마스크와 보행로 도형을 바탕으로 벙커의 기복, 모래 턱과 길가 식재를 경관 검토용으로 구성했습니다.
+얼굴 형태, 머리카락, 옷과 휠체어는 프로젝트에서 조형한 인물 모델입니다. 특정 실존 인물을 재현하지 않았습니다.
+
+인물 및 외벽 17판
+내장 이미지 생성 도구로 만든 가상 성인 4명의 얼굴과 원단 4종을 실시간 재질로 사용했습니다. 실존 인물을 특정하지 않습니다.
+assets/people/residents17.webp 및 assets/people/weave17.webp. 생성 문구는 검토 폴더의 analysis/portraits/texture-source.txt에 수록했습니다.
+머리카락과 귀, 재킷 및 안경은 프로젝트에서 조형했습니다. 건물의 접근 제한 범위는 3D 모델 기준으로 추정했습니다. 실내 공간은 구현하지 않았습니다.
+
+표정과 옷차림 18판
+17판의 가상 인물 표면과 직물 질감을 사용했습니다. 표정과 눈꺼풀, 소매의 형태와 움직임을 프로젝트에서 제작했습니다.
+검토 영상은 실시간 3D 모델에서 초당 30프레임으로 기록한 무음 영상입니다.
+
+산책과 대화 19판
+기존 가상 인물 재질을 사용했습니다. 입술과 턱의 움직임, 대화와 응답, 보행 동작과 옷 주름은 이 프로젝트의 3D 모델에 맞춰 제작했습니다. 외부 인물 영상이나 녹음은 추가하지 않았습니다.
+
+B-CITY 하우징 산책 · 20판
+
+두 사람은 가상 인물입니다. 17판의 인물 표면과 직물, 19판의 표정과 대화 동작을 이어서 사용했습니다.
+MakeHuman의 기본 인체에서 얼굴 앞면의 깊이를 추출하고 기존 눈과 입의 기준점에 맞췄습니다. 손과 손목은 같은 원본에서 가져와, 동행자의 편 손과 휠체어 조작부를 잡는 손에 맞게 관절을 조정했습니다. 얼굴 전체나 두 사람의 전신을 스캔한 자료는 없습니다. 머리카락과 몸통, 옷, 신발과 휠체어는 프로젝트에서 제작했습니다.
+MakeHuman base.obj (CC0, 2020) · Data Collection AB, Joel Palmius, Jonas Hauquier
+https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj
+https://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md
+
+동행자의 느린 보행은 Carnegie Mellon University Graphics Lab Motion Capture Database의 07_04(slow walk)를 사용했습니다. Bruce Hahne이 BVH 형식으로 변환한 자료입니다.
+https://github.com/una-dinosauria/cmu-mocap/blob/master/data/007/07_04.bvh
+https://github.com/una-dinosauria/cmu-mocap/blob/master/cmu-mocap-index-text.txt
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
+120Hz 원본의 오른발, 왼발, 오른발 접지 시점(배열 인덱스 145, 229, 314) 사이를 96개 시점으로 변환했습니다. 몸의 좌우 이동과 높이, 어깨의 회전과 기울기, 양팔과 팔꿈치, 양발의 각도와 높이 및 전진량 등 17개 항목을 사용합니다. 산책 속도와 곡선에 따라 보폭과 동작 속도를 맞추고, 무릎은 발이 닿는 위치에 맞춰 계산합니다. 보행 기록은 동행자에게만 적용합니다. 휠체어의 주행과 두 사람의 표정은 기존의 연출을 유지했습니다.
+화면에서 사용하는 데이터는 web/companion-data.js에 담았으며 외부 서버나 설치형 플러그인에 의존하지 않습니다.

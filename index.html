@@ -1,0 +1,58 @@
+<!doctype html><html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>B-CITY 디지털 트윈</title><meta name="robots" content="noindex"><link rel="icon" href="assets/logo.svg"><link rel="stylesheet" href="style.css?v=30"><link rel="stylesheet" href="dossier.css?v=1"><link rel="stylesheet" href="guide.css?v=5">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script><link rel="modulepreload" href="./vendor/three.core.min.js"><link rel="modulepreload" href="./vendor/three.module.min.js">
+<link rel="modulepreload" href="./app.js?v=259"><link rel="modulepreload" href="./overview.js?v=241"><link rel="modulepreload" href="./freight.js?v=12"><link rel="preload" href="assets/scene.json?v=11" as="fetch" crossorigin>
+<script>if(!location.search.includes('area=')&&!location.search.includes('view=')||new URLSearchParams(location.search).get('area')==='all'){
+ for(const file of ['terrain14.gz?v=24','envelope.bin.gz?v=37']){
+  const tag=document.createElement('link');tag.rel='preload';tag.as='fetch';tag.crossOrigin='anonymous';tag.href='assets/districts/'+file;document.head.append(tag)
+ }
+ for(const file of ['orthographic16.webp?v=42','canopy.webp']){
+  const tag=document.createElement('link');tag.rel='preload';tag.as='image';tag.crossOrigin='anonymous';tag.href='assets/districts/'+file;document.head.append(tag)
+ }
+}else{
+ const tag=document.createElement('link');tag.rel='modulepreload';tag.href='./scene.js?v=247';document.head.append(tag)
+}</script></head>
+<body data-mode="three">
+<canvas id="view" aria-label="B-CITY 8개 권역 3D 탐색"></canvas><canvas id="tiles" hidden aria-label="조감도와 배치도 확대 탐색"></canvas>
+<div class="shade"></div><div id="pins"></div>
+<header>
+ <button id="brand" class="glass" title="초기 화면"><img width="115" src="assets/logo.svg" alt="B-CITY"><span>디지털 트윈</span></button>
+ <nav class="glass modes"><button id="three" class="on" data-i="cube">3D 탐색</button><button id="aerial" data-i="aerial">조감도</button><button id="layout" data-i="layout">배치도</button></nav>
+ <div class="topActions"><div id="times" class="glass"><button id="day" class="on" data-i="day" title="주간"></button><button id="dusk" data-i="dusk" title="석양"></button><button id="night" data-i="night" title="야간"></button></div><button class="glass icon" id="full" data-i="full" title="전체 화면"></button></div>
+</header>
+<div id="areas" class="glass">
+ <button id="cityBack" title="전체 도시 보기" aria-label="전체 도시 보기"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M3 21V8l8-4v17m0-11 5-4 5 4v11M1 21h22M7 10v2m0 2v3m9-6v2m0 2v2"/></svg></button>
+ <label><select id="area" aria-label="3D 권역 선택"></select><svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></label>
+</div>
+<div id="tools">
+ <button class="glass icon" title="북쪽으로 정렬" id="north"><span>N</span><svg width="20" height="27" viewBox="0 0 20 27"><path d="M10 0L18 24L10 19L2 24Z" fill="#2c3e91"/><path d="M10 0V19L2 24Z" fill="#3dbfa8"/></svg></button>
+ <div class="glass rail"><button id="plan" data-i="layers" title="토지이용계획도"></button><button id="labels" data-i="tag" title="라벨 표시" class="marked"></button></div>
+ <div class="glass rail"><button id="plus" data-i="plus" title="확대"></button><button id="minus" data-i="minus" title="축소"></button><button id="home" data-i="home" title="초기 시점"></button></div>
+</div>
+<div id="planbox" class="glass" hidden><strong>토지이용계획도</strong><span>2026.12.15 변경 구상(안)</span><input type="range" min="0" max="100" value="55" aria-label="계획도 불투명도" id="opacity"><div id="note">조감도와의 위치는 근사치입니다.</div></div>
+<section id="heading"><div id="caption">AI DATA CLUSTER</div><div class="title"><h1 id="headline">AI 데이터 클러스터</h1><button id="info" data-i="info" title="모델과 참고 자료"></button></div>
+<div id="subtitle">춘천기업혁신파크 <b>·</b> 계획안 기반 추정 모델</div><div class="starts"><button id="guideOpen" type="button" data-i="play">안내 투어</button><button id="dossierOpen" type="button" aria-expanded="false" aria-controls="dossier">사업 개요</button></div></section>
+<div class="bottom">
+<nav id="views" class="glass"><button id="overview" class="on" data-i="orbit">조감</button><button id="low" data-i="low">저고도</button><button id="facade" data-i="facade" hidden>입면</button><button id="walk" data-i="walk">보행</button><button id="community" hidden data-i="community">산책</button><button id="water" hidden data-i="water">수변</button><button id="freight" data-i="freight" hidden>화물차</button><button id="tour" data-i="play">드론 투어</button></nav>
+<div id="imagery" hidden><select id="district" class="glass" aria-label="권역 선택"><option value="">권역 선택</option></select><button id="jump" class="glass" data-i="cube">3D로 이동</button><button id="origin" class="glass" aria-pressed="false">원본 계획 그림</button></div>
+</div>
+<button id="help" class="glass icon" title="탐색 방법" data-i="help"></button>
+<div id="helpbox" class="glass" hidden><h3>탐색 방법</h3><p>왼쪽 위에서 권역을 선택하고 건물이나 라벨을 눌러 접근합니다. 드래그로 회전하고 휠로 확대합니다. 오른쪽 드래그 또는 두 손가락으로 화면을 이동합니다.</p><p>입면을 누르면 대표 건물 앞에서 창과 조경을 가까이 볼 수 있습니다.</p><p>보행 시 드래그로 둘러보고 방향키 또는 WASD로 이동합니다. 모바일은 왼쪽 버튼을 길게 누르세요.</p><p>푸드물류에서는 화물차를 누르면 운행 중인 냉장탑차를 따라갑니다. 한 번 더 누르면 조감으로 돌아갑니다.</p><p>안내 투어는 도시 소개부터 8개 권역, 투자 혜택까지 약 3분 30초 동안 음성과 함께 자동으로 보여 줍니다. 음성은 스피커 버튼으로 끌 수 있습니다. 화면을 드래그하면 멈추고, 재생 버튼을 누르면 이어집니다.</p><p>드론 투어 중 화면을 드래그하면 직접 탐색으로 돌아갑니다. Esc 키로 패널을 닫거나 투어를 마칩니다.</p></div>
+<div id="walkpad" hidden><button data-key="ArrowUp">▲</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div>
+<aside id="detail" class="glass" hidden><button id="close" data-i="close" title="닫기"></button><div id="placeNote" hidden></div><div id="aiNote"><small>MODEL NOTES</small><h2>AI 데이터 클러스터</h2>
+ <div class="swap"><button id="ref1" class="on">홈페이지</button><button id="ref2">시뮬레이션</button><button id="ref3">입면 참고</button></div>
+ <figure><img id="reference" loading="lazy" src="assets/appearance.jpg" alt="데이터센터 참고 프레임"><figcaption id="source">hero.mp4 · 00:07.23</figcaption></figure>
+ <h3>자료에서 확인한 요소</h3><p>산지와 하천 사이의 대형 데이터홀, 옥상 냉각기 열과 외부 탱크·배관을 영상에서 확인했습니다.</p>
+ <h3>모델링 범위</h3><p>본동은 기존 G53A 모델을 사용했습니다. 동측 데이터홀과 냉각·전력 설비의 규모, 위치, 대수는 추정입니다. 주변 건물은 조망 검토용입니다.</p>
+ <h3>창과 금속 외장</h3>
+ <p>본동의 유리 위치는 기존 모델을 따랐습니다. 창틀 분할, 블라인드와 실내 조명은 추정입니다. 동측 홀 옆면은 금속 루버로 표현했습니다.</p>
+ <div class="swap facades"><button id="viewMain">본동 정면</button><button id="viewCorner">옆창</button><button id="viewHall">동측 홀</button></div>
+ <h3>도면과 지형</h3><p>2026년 12월 15일 변경 구상(안)의 토지이용계획도를 따랐습니다. 산지는 공개 고도 자료를 바탕으로 만들었고 단지 내부 높이는 가정했습니다. 2025년 조감도와 배치도의 도로·필지는 변경안과 다릅니다.</p>
+ </div><button id="compare" data-i="layers">계획도와 비교</button><footer>Mapzen Terrain Tiles · Poly Haven HDRI</footer>
+</aside>
+<aside id="dossier" class="glass" aria-label="사업 정보" hidden><button id="dossierClose" type="button" data-i="close" title="사업 정보 닫기"></button><div id="dossierBody" tabindex="0"></div><a id="dossierContact" target="_blank" rel="noopener">입주 · 투자 문의하기<span class="sr"> (새 창)</span></a></aside>
+<section id="guide" aria-label="안내 투어" hidden><div id="guideCard" aria-live="polite"></div><div id="guideBar" class="glass"><button id="guidePlay" type="button"></button><button id="guidePrev" type="button" title="이전" data-i="prev"></button><div id="guideSteps"></div><span id="guideNow"></span><button id="guideNext" type="button" title="다음" data-i="next"></button><button id="guideSound" type="button"></button><button id="guideClose" type="button" title="투어 마치기" data-i="close"></button></div></section>
+<div id="hint" role="status" hidden></div>
+<div id="load"><img src="assets/logo.svg" alt="B-CITY"><div></div><span id="loading">광판리 지형과 8개 권역 불러오는 중</span></div>
+<script type="module" src="app.js?v=259"></script></body></html>

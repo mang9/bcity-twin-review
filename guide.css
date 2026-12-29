@@ -1,0 +1,55 @@
+/* 자동 안내 투어 — guide.js가 만든다 */
+#heading .starts{display:flex;gap:10px;margin-top:14px;pointer-events:none}
+#heading .starts>*{pointer-events:auto;margin-top:0}
+#guideOpen{height:40px;padding:0 18px 0 14px;gap:7px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;text-shadow:none;box-shadow:0 3px 14px #07122d40}
+#guideOpen:hover{background:#22327c;color:#fff}
+#guideOpen svg{width:16px;height:16px;fill:currentColor}
+body.guide :is(.modes,#areas,#tools,#heading,.bottom,#help,#helpbox,#pins,#hint,#planbox,#walkpad,#full,#times){display:none}
+body.guide #brand{pointer-events:none}
+body.guide .shade{background:linear-gradient(90deg,#071a3ac7,#071a3a8c 24%,transparent 52%),linear-gradient(180deg,#14263f1c,transparent 16%,transparent 68%,#05163078 100%)}
+#guideCard{position:fixed;left:calc(var(--edge) + 8px);bottom:calc(var(--bottom) + 84px);width:min(430px,calc(100% - var(--edge)*2 - 16px));color:#fff;text-shadow:0 1px 10px #07122d8c;word-break:keep-all}
+#guideCard small{display:block;font-size:14px;font-weight:700;color:#a5e6d9;letter-spacing:0}
+#guideCard h2{margin:8px 0 0;font-size:clamp(30px,3vw,42px);line-height:1.2}
+#guideCard p,#guideCard dl,#guideCard dd,#guideCard ul{margin:0;padding:0}
+#guideCard .lead{color:#fff;margin-top:12px;font-size:18px;line-height:1.5}
+#guideCard dl{display:flex;flex-wrap:wrap;gap:14px 30px;margin-top:22px}
+#guideCard dt{font-size:13px;color:#d8e2f2}
+#guideCard dd{margin-top:3px;font-size:21px;font-weight:700;line-height:1.3}
+#guideCard ul{list-style:none;display:grid;gap:14px;margin-top:20px}
+#guideCard li b{display:block;margin:0;font-size:18px;line-height:1.35}
+#guideCard li span{display:block;margin-top:3px;font:15px/1.5 system-ui,sans-serif;color:#e3eaf5}
+#guideCard .fine{margin-top:18px;font:12.5px/1.55 system-ui,sans-serif;color:#dbe4f1}
+#guideCard .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+#guideCard .acts>*{display:flex;align-items:center;height:46px;padding:0 20px;border-radius:12px;font-weight:700;font-size:15px;text-shadow:none;text-decoration:none;background:#fff;color:var(--blue)}
+#guideCard .acts a{background:var(--mint);color:#06262d}
+#guideCard .acts a:focus-visible{outline:3px solid #fff}
+@media(prefers-reduced-motion:no-preference){
+ #guideCard.in>*{animation:guideIn .6s cubic-bezier(.2,.7,.2,1) both}
+ #guideCard.in>:nth-child(2){animation-delay:.07s}#guideCard.in>:nth-child(3){animation-delay:.14s}#guideCard.in>:nth-child(n+4){animation-delay:.21s}
+ @keyframes guideIn{from{opacity:0;transform:translateY(14px)}}
+}
+#guideBar{position:fixed;left:50%;bottom:var(--bottom);transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px;width:min(760px,calc(100% - var(--edge)*2))}
+#guideBar>button{width:44px;height:44px;border-radius:11px;flex:none}
+#guideBar>button:disabled{opacity:.35;pointer-events:none}
+#guidePlay{background:var(--blue);color:#fff}
+#guidePlay:hover{background:#22327c;color:#fff}
+#guideSteps{flex:1;display:flex;gap:4px;padding:0 10px;min-width:0}
+#guideSteps button{flex:1;height:44px;min-width:0;background:none}
+#guideSteps i{display:block;width:100%;height:5px;border-radius:3px;background:linear-gradient(var(--blue),var(--blue)) left/calc(var(--f,0)*100%) 100% no-repeat #cfd8e6;transition:height .15s}
+#guideSteps button:is(:hover,[aria-current]) i{height:9px;border-radius:5px}
+#guideNow{flex:none;font-size:13px;color:#4d5f76;min-width:46px;text-align:center}
+@media(max-width:760px){
+ body.guide .shade{background:linear-gradient(180deg,#14263f1c,transparent 30%,#071a3a8c 58%,#051630d9 100%)}
+ #guideCard{bottom:calc(var(--bottom) + 74px)}
+ #guideCard h2{font-size:27px}#guideCard .lead{font-size:16px;margin-top:8px}
+ #guideCard dl{gap:10px 22px;margin-top:14px}#guideCard dd{font-size:18px}
+ #guideCard ul{gap:10px;margin-top:14px}#guideCard li b{font-size:16px}#guideCard li span{font-size:14px}
+ #guideCard .fine{margin-top:12px}
+ #guideSteps{padding:0 4px;gap:3px}#guideNow{display:none}
+ #heading .starts{gap:8px}
+}
+@media(max-height:550px){
+ #guideCard{bottom:76px;width:min(560px,60%)}#guideCard h2{font-size:22px;margin-top:4px}#guideCard .lead{font-size:14px;margin-top:4px}
+ #guideCard dl,#guideCard ul{margin-top:8px;gap:6px 20px}#guideCard dd{font-size:16px}#guideCard li b{font-size:14px}#guideCard li span{font-size:12.5px;margin-top:0}#guideCard .fine{font-size:11.5px;margin-top:8px}#guideCard .acts{margin-top:10px}#guideCard .acts>*{height:38px}
+ #heading .starts{display:none}
+}
