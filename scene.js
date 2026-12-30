@@ -1,22 +1,22 @@
-import {walks,parkWalks,grassSeeds,finishWalk} from './walkways.js?v=238'
+import {walks,parkWalks,grassSeeds,finishWalk} from './walkways.js?v=243'
 import {tint} from './labels.js?v=9'
 import {cuts as courseCuts,contours,fieldMaps} from './field.js?v=19'
-import {channel} from './stream.js?v=247'
+import {channel} from './stream.js?v=252'
 import {garden} from './garden.js?v=27'
 import {sprig,leafy,hedge} from './foliage.js?v=4'
-import {districts,fairways,inGolf} from './city.js?v=260'
-import {loadProps} from './props.js?v=113'
-import {traffic} from './traffic.js?v=197'
+import {districts,fairways,inGolf} from './city.js?v=265'
+import {loadProps} from './props.js?v=118'
+import {traffic} from './traffic.js?v=202'
 import {envelope,fittings} from './finishes.js?v=20261218-11'
 import * as T from './vendor/three.module.min.js';
 import {mergeGeometries} from './vendor/utils/BufferGeometryUtils.js';
 import {GLTFLoader} from './vendor/loaders/GLTFLoader.js';
 import {KTX2Loader} from './vendor/loaders/KTX2Loader.js';
-import {decoded,load,sceneData,dataFiles,prefiltered,hdri} from './preflight.js?v=253'
-import {groundLight,crowns,markings,streamLinks,within} from './flight.js?v=253'
-import {neighbourhood} from './neighbourhood.js?v=229'
-import {street,pave} from './street.js?v=184'
-import {atmosphere} from './atmosphere.js?v=232'
+import {decoded,load,sceneData,dataFiles,prefiltered,hdri} from './preflight.js?v=258'
+import {groundLight,crowns,markings,streamLinks,within} from './flight.js?v=258'
+import {neighbourhood} from './neighbourhood.js?v=234'
+import {street,pave} from './street.js?v=189'
+import {atmosphere} from './atmosphere.js?v=237'
 import {MeshoptDecoder} from './vendor/libs/meshopt_decoder.module.js';
 import {lettering} from './sign.js?v=20261218-11';
 import {curtainWall} from './glazing.js?v=20261228-1'
@@ -289,7 +289,7 @@ export async function createSite(renderer,low,entry="all",portrait=false){
  }
  const bands=new Map()
  const routePaths=[],lightSpots=[]
- const raised=[],raisedAt=(x,z)=>{let best=[9,0];for(const [a,b,h] of raised){const g=Math.hypot(a-x,b-z);if(g<best[0])best=[g,h]}return best[1]}
+ const raised=[],raisedAt=(x,z)=>{let best=81,lift=0;for(const [a,b,h] of raised){const u=a-x;if(u>9||u<-9)continue;const v=b-z,g=u*u+v*v;if(g<best){best=g;lift=h}}return lift}
  for(let [index,{p,width:w,style,taper}] of d.paths.entries()){
   const gaps=cuts[index]
   if(gaps.length){
@@ -498,9 +498,16 @@ export async function createSite(renderer,low,entry="all",portrait=false){
  // Trees in the former deck gaps must be removed from all LODs, including
  // the planar contact shadows. Keep the seed sequence for unaffected trees.
  const ponds=[...d.water.map(i=>d.parcels[i]),...city.water.map(r=>r[1]),...links].map(r=>[r,...[0,1].flatMap(k=>[Math.min(...r.map(q=>q[k])),Math.max(...r.map(q=>q[k]))])]),brooks=Object.values(valley).flat().filter(q=>Math.abs(q[0])<1700&&Math.abs(q[1])<1900)
- const wet=([x,z])=>ponds.some(([r,a,b,c,e])=>x>a&&x<b&&z>c&&z<e&&within(x,z,r))||brooks.some(q=>Math.abs(x-q[0])<q[2]/2+1&&Math.hypot(x-q[0],z-q[1])<q[2]/2+1)
+ // 나무 수천 그루를 물길·찻길 수천 곳과 하나씩 견주지 않도록 64m 칸에 나눠 담는다
+ const none=[],cell=(x,z)=>Math.floor(x/64)*4096+Math.floor(z/64),sort=(items,box)=>{
+  const m=new Map()
+  for(const q of items){const [a,b,c,e]=box(q);for(let i=Math.floor(a/64);i<=Math.floor(b/64);i++)for(let j=Math.floor(c/64);j<=Math.floor(e/64);j++){const k=i*4096+j;m.has(k)?m.get(k).push(q):m.set(k,[q])}}
+  return m
+ },brookAt=sort(brooks,([x,z,w])=>[x-w/2-1,x+w/2+1,z-w/2-1,z+w/2+1])
+ const wet=([x,z])=>ponds.some(([r,a,b,c,e])=>x>a&&x<b&&z>c&&z<e&&within(x,z,r))||(brookAt.get(cell(x,z))||none).some(q=>Math.abs(x-q[0])<q[2]/2+1&&Math.hypot(x-q[0],z-q[1])<q[2]/2+1)
  const lanes=village.roads.flatMap(r=>r.slice(1).map((q,i)=>[r[i],q])).filter(([a])=>Math.abs(a[0])<1900&&Math.abs(a[1])<1900)
- const inundated=new Set([...d.trees,...city.trees].filter(t=>wet(t)||lanes.some(([a,b])=>{const dx=b[0]-a[0],dz=b[1]-a[1],k=Math.max(0,Math.min(1,((t[0]-a[0])*dx+(t[1]-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(a[0]+dx*k-t[0],a[1]+dz*k-t[1])<8})))
+ const laneAt=sort(lanes,([a,b])=>[Math.min(a[0],b[0])-8,Math.max(a[0],b[0])+8,Math.min(a[1],b[1])-8,Math.max(a[1],b[1])+8])
+ const inundated=new Set([...d.trees,...city.trees].filter(t=>wet(t)||(laneAt.get(cell(t[0],t[1]))||none).some(([a,b])=>{const dx=b[0]-a[0],dz=b[1]-a[1],k=Math.max(0,Math.min(1,((t[0]-a[0])*dx+(t[1]-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(a[0]+dx*k-t[0],a[1]+dz*k-t[1])<8})))
  // 화물차가 서고 도는 포장 마당 위의 나무도 뺀다
  for(const b of city.buildings)if(b.kind==='depot'){
   const a=b.a*Math.PI/180,c=Math.cos(a),s=Math.sin(a)

@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js'
 import {facadeViews,facadeShader} from './reflections.js?v=12'
-import {roomAtlas,roomShader,zoneMap,zoneRect} from './rooms.js?v=155'
+import {roomAtlas,roomShader,zoneMap,zoneRect} from './rooms.js?v=161'
 
 // A small reflection probe is refreshed on arrival and when the sun changes.
 // Only non-reflective silhouettes and landscape are visible to this camera.

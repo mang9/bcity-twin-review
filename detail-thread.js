@@ -1,11 +1,11 @@
 // Render PBR on a second canvas without blocking orbit or the area selector.
 // The UI sends the latest camera pose only, never a queue of stale frames.
 import * as T from './vendor/three.module.min.js'
-import {warmScene,warmRest} from './warm.js?v=16'
-import {createSite} from './scene.js?v=261'
-import {addPlan} from './overview.js?v=255'
-import {scaler,crispTextures} from './sharp.js?v=6'
-import {places} from './places.js?v=249'
+import {warmScene,warmRest} from './warm.js?v=17'
+import {createSite} from './scene.js?v=266'
+import {addPlan} from './overview.js?v=260'
+import {scaler,crispTextures} from './sharp.js?v=7'
+import {places} from './places.js?v=254'
 const cam=new T.PerspectiveCamera(),look=new T.Vector3()
 // 아직 가 보지 않은 권역을 화면이 멈춘 틈에 미리 작게 그려 본다. 처음 고를 때 도착 직전에 0.5초씩 멈추던 일을 없앤다
 // 전체 화면에서 그 권역으로 다가가는 길을 따라 네 곳을 그려 본다(app.js 의 glide 와 같은 길)
@@ -35,11 +35,12 @@ function pose(s){
  else if(cam.view)cam.clearViewOffset()
  cam.updateProjectionMatrix();cam.updateMatrixWorld();look.fromArray(s.target)
 }
-async function start({canvas,small,initial}){
+async function start({canvas,small,initial,debug}){
  self.innerWidth=initial.width;tight=small
  const gl=small?undefined:crispTextures(canvas,-.5)
  renderer=new T.WebGLRenderer({canvas,context:gl,antialias:false,powerPreference:'high-performance'})
- renderer.toneMapping=T.ACESFilmicToneMapping;renderer.shadowMap.enabled=true
+ // 셰이더 오류 검사는 하나마다 멈춰 기다린다. 개발할 때(이 컴퓨터에서 ?debug)만 켠다
+ renderer.debug.checkShaderErrors=!!debug;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false
  pose(initial);paint=scaler(renderer,small?0:4)
  site=await createSite(renderer,small)
@@ -66,7 +67,8 @@ function draw(s){
  if(!s.plan)site.district.capture(cam,s.time,s.area,places[s.area].probe,s.moving)
  if(!s.plan&&!s.moving&&cam.position.length()<(s.area==='ai'?624:160))site.reflect(cam,s.time,s.live||frame<60)
  if(s.plan)site.scene.fog.density=.000096
- if(!s.plan)site.waterView(cam,s.time,s.moving)
+ // 물에 비친 모습은 화면이 나온 바로 뒤에 켠다. 첫 장면에서 하면 재질을 한 벌 더 기다려야 한다
+ if(!s.plan&&frame>3)site.waterView(cam,s.time,s.moving)
  const {calls,triangles}=paint(site.scene,cam,s.dpr/s.full,s.sharp,s.sharp?[...s.position,...s.rotation,s.fov,s.shift,s.width,s.height,s.light,s.plan,s.alpha,s.area].join():'')
  // 준비 작업은 화면이 멈춘 동안에만 한다. 움직이는 중에 하면 그 장면만 0.1~0.3초 늦어져 끊겨 보인다
  if(frame>20&&!s.plan&&(s.sharp||tight&&!s.moving)){

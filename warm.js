@@ -24,6 +24,12 @@ export async function warmScene(renderer,site,camera,area='all',target,draw=true
    renderer.setRenderTarget(prev)
   }
   performance.mark('warm:compile')
+  // 셰이더가 뒤에서 준비되는 동안 그림을 먼저 올린다. 첫 장면에서 차례로 하면 그만큼 더 기다린다
+  if(!draw){
+   const sent=new Set(),send=t=>{if(t?.isTexture&&t.version>0&&!t.isRenderTargetTexture&&!sent.has(t)){sent.add(t);renderer.initTexture(t)}}
+   for(const o of visible.children)for(const m of [o.material].flat())for(const k in m)send(m[k])
+   performance.mark('warm:textures')
+  }
   // 워커에서는 곧바로 이어지는 첫 장면이 같은 일을 하므로 여기서 한 번 더 그리지 않는다
   if(!draw)return
   renderer.shadowMap.needsUpdate=true

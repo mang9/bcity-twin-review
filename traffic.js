@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.min.js'
-import {trimMaterial,carSkin} from './motor.js?v=129'
-import {carShell,carWheel,specs} from './cars.js?v=115'
+import {trimMaterial,carSkin} from './motor.js?v=134'
+import {carShell,carWheel,specs} from './cars.js?v=120'
 
 export function traffic({load,scene,low,rand,routePaths,night,roadside}){
  const details=trimMaterial(night,false,roadside)

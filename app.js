@@ -1,14 +1,14 @@
 import * as dossier from './dossier.js?v=6'
 import * as guide from './guide.js?v=13'
-import {exterior} from './exterior.js?v=228'
+import {exterior} from './exterior.js?v=233'
 import {communityView,outing,world} from './promenade.js?v=15'
 import {followFreight} from './freight.js?v=15'
-import {warmScene,warmRest} from './warm.js?v=16'
-import {places,sectors} from './places.js?v=249'
+import {warmScene,warmRest} from './warm.js?v=17'
+import {places,sectors} from './places.js?v=254'
 import * as T from 'three'
 import {OrbitControls} from './vendor/controls/OrbitControls.js'
-import {streamLinks,within} from './flight.js?v=253'
-import {overview,addPlan} from './overview.js?v=255'
+import {streamLinks,within} from './flight.js?v=258'
+import {overview,addPlan} from './overview.js?v=260'
 import {atlas} from './atlas.js?v=20261218-21'
 import {icon} from './icons.js?v=17'
 import {settle,tint} from './labels.js?v=9'
@@ -40,13 +40,13 @@ let area=Object.hasOwn(places,query.get('area'))?query.get('area'):query.has('vi
 let want=null
 if(area!=='all'&&!query.has('view')&&!query.has('light')&&window.Worker&&window.OffscreenCanvas&&window.DecompressionStream&&HTMLCanvasElement.prototype.transferControlToOffscreen){want=area;area='all'}
 const direct=area!=='all'
-const fullScene=direct?import('./scene.js?v=261'):null
+const fullScene=direct?import('./scene.js?v=266'):null
 const canStream=!direct&&!!window.Worker&&!!window.OffscreenCanvas&&!!window.DecompressionStream&&!!HTMLCanvasElement.prototype.transferControlToOffscreen
 // Overlap the terrain fetch and decoding with atlas & WebGL initialization.
 let earlyWorker=null
 const bootstrap=canStream?overview(light).catch(e=>{console.warn(e);return null}):null
 // 첫 화면 그림: 3D 가 준비되기 전까지 보이고, 사용자가 화면을 움직이면 바로 간단한 3D 로 넘긴다
-let picture=null,pictureEye=null
+let previewed=false,picture=null,pictureEye=null
 if(window.firstView){
  const im=picture=new Image();im.id='firstView';im.alt='';im.src=firstView;$('view').after(im)
  im.decode().then(()=>document.body.classList.add('pictured')).catch(dropPicture)
@@ -359,7 +359,7 @@ function viewState(){
   fov:cam.fov,near:cam.near,shift:sideShift,area,time:virtual,outingStart,light:lighting,plan,alpha,live:virtual<latest,moving:!!transition}
 }
 function beginDetail(){
- const worker=thread=earlyWorker||new Worker('./detail-thread.js?v=263',{type:'module'})
+ const worker=thread=earlyWorker||new Worker('./detail-thread.js?v=268',{type:'module'})
  earlyWorker=null
  const c=detailCanvas=document.createElement('canvas')
  c.id='detailView';c.setAttribute('aria-hidden','true');(picture||canvas).after(c)
@@ -382,7 +382,7 @@ function beginDetail(){
    }
   }
  }
- worker.postMessage({type:'start',canvas:surface,small:light,initial:viewState()},[surface])
+ worker.postMessage({type:'start',canvas:surface,small:light,debug:query.has('debug'),initial:viewState()},[surface])
 }
 async function recover(worker,reason){
  if(worker!==thread)return
@@ -408,7 +408,7 @@ function requestPlan(){
  }).catch(()=>{planJob=null;overlay(false,false);notify('계획도를 다시 열어 주세요.')})
 }
 async function mainRenderer(){
- const {createSite}=await (fullScene||import('./scene.js?v=261'))
+ const {createSite}=await (fullScene||import('./scene.js?v=266'))
  const built=await createSite(renderer,light,area,area==='home'&&['community','walker','portrait','rider'].includes(query.get('view')))
  performance.mark('city:built')
  if(drawing)addPlan(built,drawing)
@@ -594,7 +594,8 @@ function loop(t){
   }
   if(!shown){
    if(t>=releaseAt){shown=true;dropPicture();site.release();renderer.renderLists.dispose()}
-   else drawPreview(dt)
+   // 완성된 첫 그림에 가려 있는 동안은 간단한 3D 를 그리지 않는다. 자세한 3D 를 준비하는 데 그래픽 장치를 모두 쓴다
+   else if(!picture||!previewed||!picture.complete){previewed=true;drawPreview(dt)}
   }
  }else{
  renderer.shadowMap.needsUpdate=virtual<1.5||virtual<latest||count%(area==='food'?3:12)===0
@@ -684,17 +685,24 @@ try{
  performance.mark('city:start')
 
  startup=canStream
+ let begun=false
  if(canStream){
   // Fetch the worker modules while the first frame buffers are assembled.
   try{
-   earlyWorker=new Worker('./detail-thread.js?v=263',{type:'module'})
+   earlyWorker=window.detailWorker||new Worker('./detail-thread.js?v=268',{type:'module'})
    earlyWorker.onerror=()=>{earlyWorker?.terminate();earlyWorker=null}
   }catch{}
+  // 완성된 첫 그림이 화면을 채우고 있으면 간단한 3D 를 기다리지 않고 자세한 3D 를 바로 준비한다
+  if(picture)try{beginDetail();begun=true}catch(e){console.warn(e);thread?.terminate();thread=null;detailCanvas?.remove()}
  }
  const lite=await bootstrap
- if(lite){
+ if(begun&&!thread){}   // 그사이 문제가 생겨 이미 다른 방식으로 넘어갔다
+ else if(lite){
   site=lite;walls=exterior(site.city);streams=streamLinks(site.d);if(drawing)addPlan(site,drawing);pins();window.reflectionStats=site.district.stats
   // Submit the first frame before requesting the second WebGL context.
-  requestAnimationFrame(async()=>{try{beginDetail()}catch(e){await recover(thread,e.message)}})
- }else{earlyWorker?.terminate();earlyWorker=null;await mainRenderer()}
+  if(!begun)requestAnimationFrame(async()=>{try{beginDetail()}catch(e){await recover(thread,e.message)}})
+ }else{
+  const spare=thread||earlyWorker;thread=earlyWorker=null;spare?.terminate();detailCanvas?.remove()
+  await mainRenderer()
+ }
 }catch(error){failed(error)}

@@ -72,8 +72,11 @@ export function crispTextures(canvas,bias){
  if(!gl)return
  const source=gl.shaderSource.bind(gl),after='precision highp int;'
  const extra=`\n#undef texture2D\nvec4 crisp2D(sampler2D s,vec2 p){return texture(s,p,${bias.toFixed(2)});}\nvec4 crisp2D(sampler2D s,vec2 p,float b){return texture(s,p,b+(${bias.toFixed(2)}));}\n#define texture2D crisp2D\n`
+ // 종류를 만들 때 적어 둔다. 그래픽 장치에 되물으면 셰이더마다 멈춰 기다려 여는 데 0.8초가 더 든다
+ const create=gl.createShader.bind(gl),pixel=new WeakSet()
+ gl.createShader=type=>{const s=create(type);if(s&&type===gl.FRAGMENT_SHADER)pixel.add(s);return s}
  gl.shaderSource=(shader,text)=>{
-  const at=gl.getShaderParameter(shader,gl.SHADER_TYPE)===gl.FRAGMENT_SHADER?text.indexOf(after):-1
+  const at=pixel.has(shader)?text.indexOf(after):-1
   source(shader,at<0?text:text.slice(0,at+after.length)+extra+text.slice(at+after.length))
  }
  return gl

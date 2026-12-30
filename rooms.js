@@ -10,10 +10,12 @@ export const zoneMap={value:null},zoneRect={value:new T.Vector4()}
 export function surveyZones(buildings){
  const n=256,xs=buildings.map(b=>b.x),zs=buildings.map(b=>b.z),x0=Math.min(...xs)-120,z0=Math.min(...zs)-120
  const size=Math.max(Math.max(...xs)-x0,Math.max(...zs)-z0)+120,data=new Uint8Array(n*n)
+ // 옆 칸에서 가장 가까웠던 건물부터 재면 대부분은 거리의 제곱만 보고 넘어갈 수 있다(결과는 같다)
+ const m=buildings.length,X=new Float64Array(xs),Z=new Float64Array(zs),R=new Float64Array(buildings.map(b=>Math.max(b.w,b.l)*.5));let near=0
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){
-  const x=x0+(i+.5)/n*size,z=z0+(j+.5)/n*size;let best=1e9,k=0
-  for(const b of buildings){const d=Math.hypot(b.x-x,b.z-z)-Math.max(b.w,b.l)*.5;if(d<best){best=d;k=kinds[b.zone]??0}}
-  data[j*n+i]=k*40
+  const x=x0+(i+.5)/n*size,z=z0+(j+.5)/n*size;let best=Math.hypot(X[near]-x,Z[near]-z)-R[near]
+  for(let b=0;b<m;b++){const g=best+R[b],dx=X[b]-x,dz=Z[b]-z,q=dx*dx+dz*dz;if(g>0&&q<g*g){best=Math.sqrt(q)-R[b];near=b}}
+  data[j*n+i]=(kinds[buildings[near].zone]??0)*40
  }
  const t=new T.DataTexture(data,n,n,T.RedFormat);t.needsUpdate=true
  zoneMap.value=t;zoneRect.value.set(x0,z0,1/size,1/size)

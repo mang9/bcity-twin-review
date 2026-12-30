@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js'
-import {roomAtlas,roomShader} from './rooms.js?v=155'
+import {roomAtlas,roomShader} from './rooms.js?v=161'
 
 // Each coplanar set of windows shares a camera. Its frustum is bounded by
 // the four corners of the wall, independent of the browser's aspect ratio.
